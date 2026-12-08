@@ -1,0 +1,15 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "western-deckbuilding",
+  "main": "worker.mjs",
+  "compatibility_date": "2026-12-08",
+  "workers_dev": true,
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/*"]
+  },
+  "vars": {
+    "TURNSTILE_SITE_KEY": ""
+  }
+}
