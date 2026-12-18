@@ -382,6 +382,130 @@ main{position:relative;z-index:1}
 .shint{margin:-2px 0 4px;text-align:center;font-size:11px;letter-spacing:.5px;color:#f0dfb4;opacity:.85}
 .shop .card.sel{transform:translateX(6px) scale(1.03)}
 .card.bk::after,.pb.back::after,.tmp.deck::after,.tmb::after{padding-top:4%!important;line-height:1.15}
+/* ===== Mise en page adaptative =====
+ fitApp() (JS) choisit la disposition (lay-wide : 3 colonnes, lay-mid : boutique + plateau,
+ lay-compact : plateau seul en paysage, lay-port : portrait) et le zoom --z du plateau
+ qui donnent les plus grandes cartes possibles sans scroll. */
+#hud{position:fixed;top:0;left:0;right:0;z-index:40;display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;padding:max(8px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) 4px max(10px,env(safe-area-inset-left));pointer-events:none}
+#hud>*{pointer-events:auto}
+#hud .hsp{flex:1;pointer-events:none}
+#hud #top,#hud #mute,#hud #anim{position:static}
+#hud [data-a="dshop"],#hud [data-a="dlog"]{display:none}
+body.lay-compact #hud [data-a="dshop"],body.lay-port #hud [data-a="dshop"],body.lay-mid #hud [data-a="dlog"],body.lay-compact #hud [data-a="dlog"],body.lay-port #hud [data-a="dlog"]{display:inline-block}
+#hud [data-a="dshop"].hot{animation:hot 1.3s ease-in-out infinite}
+@keyframes hot{50%{box-shadow:0 3px 0 #5b3a0a,0 0 0 3px #fff,0 0 18px 4px #ffd76a}}
+#hud .as{display:none}
+body.lay-compact #tc,body.lay-port #tc{display:none}
+@media (max-width:820px),(max-height:520px){#hud{gap:6px}#hud .act{font-size:14px;padding:5px 10px;min-width:36px}#tc{font-size:16px;padding:4px 10px}#hud .al{display:none}#hud .as{display:inline}}
+
+body.ingame{overflow:hidden}
+body.ingame main{height:100vh;height:100dvh;max-width:none;padding:var(--hudH,52px) max(8px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));gap:0}
+body.ingame main>div:not(#app):not(#dback),body.ingame main>p.sub{display:none}
+body.ingame #app{flex:1;min-height:0;zoom:var(--z,1)}
+body.ingame .wrap{height:100%;gap:12px;align-items:stretch}
+body.meas .wrap,body.meas .board{height:auto!important}
+body.meas .shop,body.meas .side{transition:none!important}
+body.ingame .board{gap:10px;padding:10px;justify-content:space-between}
+body.ingame .board .band{padding:12px 14px;gap:8px}
+body.ingame .side{position:static;align-self:stretch;contain:size;display:flex;flex-direction:column;min-height:0}
+body.ingame .loglist{flex:1;max-height:none;min-height:0}
+body.ingame .zone{flex-wrap:nowrap}
+body.ingame .zone>.row{flex-wrap:nowrap;flex-basis:0}
+body.ingame .zone>.row>.card{flex:none}
+body.ingame .zone>.row>.card:hover,body.ingame .zone>.row>.card.sel{z-index:4}
+body.ingame .opp .zone>.row>.card{zoom:var(--oz,.8)}
+body.ingame .opp .zone>.row>.card.bk{zoom:var(--obz,.55)}
+body.ingame .zone>.pile{zoom:var(--plz,1)}
+/* choix d'une carte (pioche, défausse…) : fenêtre par-dessus le plateau */
+body.ingame .board>.band.mid:not(.cmd){position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:20;width:max-content;max-width:calc(100% - 20px);max-height:calc(100% - 20px);overflow:auto;box-shadow:0 0 0 3px #d9a441,0 18px 50px rgba(0,0,0,.85)}
+body.ingame .board>.band.mid:not(.cmd) .row{flex-wrap:wrap;justify-content:center}
+
+/* 3 colonnes / 2 colonnes : la boutique passe sur --sc colonnes */
+body.lay-wide .wrap{grid-template-columns:calc(var(--sc,2)*136px + 30px) minmax(0,1fr) 210px}
+body.lay-mid .wrap{grid-template-columns:calc(var(--sc,2)*136px + 30px) minmax(0,1fr)}
+body.lay-wide .shop .col,body.lay-mid .shop .col{display:grid;grid-template-columns:repeat(var(--sc,2),minmax(0,1fr))}
+body.lay-wide .shop .card,body.lay-mid .shop .card{width:100%}
+
+/* tiroirs : historique (2 colonnes, compact, portrait) et boutique (compact, portrait) */
+body.lay-mid .side,body.lay-compact .side,body.lay-port .side,body.lay-compact .shop:not(.shopfly),body.lay-port .shop:not(.shopfly){position:fixed;top:calc(var(--hudH,52px) / var(--z,1));bottom:0;z-index:36;margin:0;contain:none;overflow:auto;overscroll-behavior:contain;transition:transform .25s ease}
+body.lay-mid .side,body.lay-compact .side,body.lay-port .side{right:0;width:min(320px,calc(var(--vwz,400px) - 24px));border-radius:12px 0 0 12px;transform:translateX(110%)}
+body.lay-compact .shop:not(.shopfly),body.lay-port .shop:not(.shopfly){left:0;width:min(600px,calc(var(--vwz,400px) - 24px));padding:12px;border-radius:0 12px 12px 0;transform:translateX(-110%);display:block}
+body.lay-compact .shop:not(.shopfly)::before,body.lay-compact .shop:not(.shopfly)::after,body.lay-port .shop:not(.shopfly)::before,body.lay-port .shop:not(.shopfly)::after{display:none}
+body.lay-compact .shop .col,body.lay-port .shop .col{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:8px;margin:8px 0}
+body.lay-compact .shop .card,body.lay-port .shop .card{width:100%;height:164px}
+body.lay-compact .shop>*+*,body.lay-port .shop>*+*{margin-top:6px}
+body.d-shop .shop:not(.shopfly),body.d-log .side{transform:none}
+#dback{position:fixed;inset:0;z-index:35;background:rgba(10,6,4,.55);display:none}
+body.ingame.d-shop #dback,body.ingame.d-log #dback{display:block}
+
+/* paysage compact (téléphone couché, petite fenêtre) : infos à gauche, cartes à droite */
+body.lay-compact .wrap,body.lay-port .wrap{display:block}
+body.lay-compact .board,body.lay-port .board{height:100%;border-width:5px;border-radius:14px;padding:6px;gap:6px}
+body.lay-compact .band{padding:6px 10px;gap:2px}
+body.lay-compact .opp,body.lay-compact .me{display:grid;grid-template-columns:clamp(112px,15%,220px) minmax(0,1fr);grid-template-rows:auto 1fr;column-gap:8px;align-items:center}
+body.lay-compact .opp>.bar,body.lay-compact .me>.bar,body.lay-compact .me>h3{grid-column:1}
+body.lay-compact .me>h3{align-self:start;font-size:14px}
+body.lay-compact .opp>.bar{grid-row:1/span 2}
+body.lay-compact .opp>.zone,body.lay-compact .me>.zone{grid-column:2;grid-row:1/span 2}
+body.lay-compact .opp>.bar,body.lay-compact .me>.bar{flex-direction:column;align-items:stretch;gap:0}
+body.lay-compact .opp>.bar h3,body.lay-compact .me>.bar h3{font-size:15px;line-height:1.15}
+body.lay-compact .hpb{min-width:0;margin-top:46px;margin-left:22px}
+body.lay-compact .cmd{min-height:0;padding:6px 10px}
+body.lay-compact .cmd .bar{gap:6px 14px}
+body.lay-compact .cmd .bar h3{font-size:16px}
+body.lay-compact{--plz:.55;--oz:.62;--obz:.45}
+body.lay-compact .zone{gap:8px}
+/* la barre du tour passe en colonne à droite : toute la hauteur va aux cartes */
+body.lay-compact .board{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto 1fr;align-content:space-between}
+body.lay-compact .board>.opp{grid-column:1;grid-row:1}
+body.lay-compact .board>.me{grid-column:1;grid-row:2;align-self:end}
+body.lay-compact .board>.cmd{grid-column:2;grid-row:1/span 2;width:134px;justify-content:center;padding:8px}
+body.lay-compact .cmd .bar{flex-direction:column;align-items:center;text-align:center;gap:10px}
+body.lay-compact .cmd .bar h3{font-size:15px;line-height:1.25}
+body.lay-compact .cmd .bar b{font-size:17px}
+body.lay-compact .cmd .act{width:100%}
+body.lay-compact .cmd .twk.xs{width:100%}
+body.lay-compact .opp .zone>.row{padding-top:6px!important}
+body.lay-compact #hud{padding-top:max(6px,env(safe-area-inset-top))}
+/* variante empilée (écran étroit) : nom et PV au-dessus des cartes, toute la largeur pour la main */
+body.lay-compact.cstack .opp,body.lay-compact.cstack .me{display:flex;flex-direction:column;align-items:stretch}
+body.lay-compact.cstack .opp>.bar,body.lay-compact.cstack .me>.bar{flex-direction:row;align-items:flex-end;gap:10px}
+body.lay-compact.cstack .opp>.bar h3,body.lay-compact.cstack .me>.bar h3{white-space:nowrap}
+body.lay-compact.cstack .hpb{margin-top:30px}
+body.lay-compact.cstack .me>h3{display:none}
+
+/* portrait : tout s'empile, les cartes passent à la ligne */
+body.lay-port .board .band{padding:6px 8px;gap:4px}
+body.lay-port .opp,body.lay-port .me{display:grid;grid-template-columns:minmax(0,1fr) auto auto;column-gap:6px;row-gap:0;align-items:end}
+body.lay-port .opp>.bar,body.lay-port .me>.bar{grid-column:1;grid-row:1;flex-direction:column;align-items:stretch;gap:0}
+body.lay-port .hpb{min-width:0;margin-top:44px;margin-left:20px}
+body.lay-port .me>h3{display:none}
+body.lay-port .zone{display:contents}
+body.lay-port .zone>.pile:first-child{grid-column:2;grid-row:1}
+body.lay-port .zone>.pile:last-child{grid-column:3;grid-row:1}
+body.lay-port .zone>.row{grid-column:1/-1;grid-row:2;flex-wrap:wrap;justify-content:center}
+body.lay-port .bar h3{font-size:16px}
+body.lay-port .cmd{min-height:0;padding:6px 10px}
+body.lay-port .cmd .bar{gap:4px 12px}
+body.lay-port .cmd .bar h3{font-size:15px}
+body.lay-port{--plz:.6}
+#rot{position:fixed;left:50%;bottom:max(10px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:41;display:none;padding:8px 14px;border-radius:10px;background:#2a1408ee;color:#f6dd9a;font-weight:700;font-size:14px;border:2px solid #d9a441;box-shadow:0 6px 18px rgba(0,0,0,.6);max-width:92vw;text-align:center;cursor:pointer}
+body.ingame.rot #rot{display:block}
+
+/* aperçu agrandi de la carte survolée (souris) ou sélectionnée (tactile) */
+#insp{position:fixed;left:0;top:0;z-index:75;pointer-events:none;display:none;flex-direction:column;align-items:center;gap:8px;filter:drop-shadow(0 14px 30px rgba(0,0,0,.75))}
+#insp.on{display:flex}
+#insp .card{zoom:var(--iz,2);cursor:default;transform:none!important;opacity:1!important;filter:none!important;animation:none!important;margin:0}
+#insp .ih{margin:0;padding:6px 12px;border-radius:8px;background:#2a1408ee;color:#f6dd9a;font-weight:700;font-size:15px;text-align:center;max-width:260px}
+
+@media (hover:none){.shint{font-size:0}.shint::after{content:'Touche deux fois une carte pour l’acheter';font-size:11px}}
+/* écrans annexes sur petits écrans */
+#lobby{overflow:auto;align-items:flex-start}
+#lobby>div{margin:auto}
+#end .bx{max-height:calc(100dvh - 28px);overflow:auto}
+#tuto .tbx{width:min(1180px,100%,calc((100dvh - 110px) * 16 / 9))}
+@media (max-height:520px){#lobby{padding:10px}#lobby h2{font-size:28px;margin-bottom:4px}#lobby p{font-size:15px;margin-bottom:6px}#lobby .act[style]{font-size:17px!important;padding:6px 18px!important}#lobby input{font-size:17px;padding:5px 10px}#tuto{padding:6px}#tuto .tbx{gap:6px;width:min(1180px,100%,calc((100dvh - 76px) * 16 / 9))}#tuto h3{font-size:20px}#tuto .act{padding:4px 12px}#lobby .code{font-size:42px}.pass h2{font-size:38px}.pass p{font-size:18px}#end .bx{padding:12px 16px}#end h2{font-size:28px}#end td{padding:4px 6px;font-size:16px}}
+@media (max-width:600px){#lobby h2{font-size:32px}#lobby .code{font-size:44px;letter-spacing:6px}.pass h2{font-size:38px}.toast{font-size:24px}}
 </style></head>
 <body><div id="decor">
 <div class="wanted"><b>WANTED</b><span>DEAD OR ALIVE</span><i>★</i></div>
@@ -474,7 +598,7 @@ function sfx(n,a){if(MUTE||!AC)return;try{SFX[n](a)}catch(e){}}
 function toast(m){const e=document.createElement('div');e.className='toast';e.textContent=m;setTimeout(()=>e.remove(),1700);document.body.appendChild(e)}
 function confetti(){const cols=['#ffc933','#ff7a1a','#3ddc84','#4aa3ff','#ff4a6e'];for(let i=0;i<60;i++){const e=document.createElement('div');e.className='cf';e.style.left=Math.random()*100+'vw';e.style.background=cols[i%5];e.style.animationDuration=(2+Math.random()*2.5)+'s';e.style.animationDelay=Math.random()*.8+'s';setTimeout(()=>e.remove(),6200);document.body.appendChild(e)}}
 const ab=document.getElementById('anim');
-if(ab){const up=()=>{ab.textContent=ANIM?'Animations : oui':'Animations : non';ab.title='Activer / couper les animations'};up();ab.onclick=()=>{ANIM=!ANIM;document.documentElement.classList.toggle('noanim',!ANIM);try{localStorage.setItem('ss-anim',ANIM?'1':'0')}catch(e){}if(!ANIM)clearDraws();up();if(G)render()}}
+if(ab){const up=()=>{ab.innerHTML='<span class="al">Animations : </span><span class="as">✨ </span>'+(ANIM?'oui':'non');ab.title='Activer / couper les animations'};up();ab.onclick=()=>{ANIM=!ANIM;document.documentElement.classList.toggle('noanim',!ANIM);try{localStorage.setItem('ss-anim',ANIM?'1':'0')}catch(e){}if(!ANIM)clearDraws();up();if(G)render()}}
 const mb=document.getElementById('mute');
 if(mb){mb.textContent=MUTE?'🔇':'🔊';mb.onclick=()=>{MUTE=!MUTE;mb.textContent=MUTE?'🔇':'🔊';try{localStorage.setItem('wdb-mute',MUTE?'1':'0')}catch(e){}if(!MUTE){ac();sfx('click')}}}
 let lh=null;
@@ -561,17 +685,17 @@ function snapEv(EV){
  const S={buy:{},disc:{}};
  if(redMo())return S;
  EV.forEach(e=>{
-  if(e.k=='buy'){const el=document.querySelector('.shop .col .card[data-i="'+e.m+'"]');if(el){const w=document.createElement('div');w.className='shop shopfly';const c=el.cloneNode(true);c.disabled=false;c.removeAttribute('data-a');w.appendChild(c);S.buy[e.m]={r:el.getBoundingClientRect(),n:w}}}
-  else if(e.k=='disc'){S.disc[e.i]=[...document.querySelectorAll(zoneOf(e.i)+' .row .card.pl')].map(x=>({r:x.getBoundingClientRect(),n:x.cloneNode(true)}))}
+  if(e.k=='buy'){const el=document.querySelector('.shop .col .card[data-i="'+e.m+'"]');if(el){const w=document.createElement('div');w.className='shop shopfly';const c=el.cloneNode(true);c.disabled=false;c.removeAttribute('data-a');w.appendChild(c);S.buy[e.m]={r:el.getBoundingClientRect(),n:w,k:ezoom(el)}}}
+  else if(e.k=='disc'){S.disc[e.i]=[...document.querySelectorAll(zoneOf(e.i)+' .row .card.pl')].map(x=>({r:x.getBoundingClientRect(),n:x.cloneNode(true),k:ezoom(x)}))}
  });
  return S;
 }
-function fly(n,r,to,delay,dur){
+function fly(n,r,to,delay,dur,k){
  n.classList.remove('nw','sel');n.classList.add('fly');n.removeAttribute('data-a');n.disabled=false;
- n.style.width=r.width+'px';n.style.height=r.height+'px';n.style.transformOrigin='0 0';
+ k=k||1;n.style.zoom=k;n.style.width=r.width/k+'px';n.style.height=r.height/k+'px';n.style.transformOrigin='0 0';
  document.body.appendChild(n);
  const sc=Math.min(to.width/r.width,to.height/r.height),tx=to.left+(to.width-r.width*sc)/2,ty=to.top+(to.height-r.height*sc)/2;
- const an=n.animate([{transform:'translate('+r.left+'px,'+r.top+'px) scale(1)',opacity:1},{transform:'translate('+tx+'px,'+ty+'px) scale('+sc+')',opacity:.85}],{duration:dur||650,delay:delay||0,easing:'cubic-bezier(.45,0,.2,1)',fill:'both'});
+ const an=n.animate([{transform:'translate('+r.left/k+'px,'+r.top/k+'px) scale(1)',opacity:1},{transform:'translate('+tx/k+'px,'+ty/k+'px) scale('+sc+')',opacity:.85}],{duration:dur||650,delay:delay||0,easing:'cubic-bezier(.45,0,.2,1)',fill:'both'});
  an.onfinish=()=>n.remove();
 }
 const pileEl=(i,w)=>document.querySelector(zoneOf(i)+' .zone>.pile:'+(w=='deck'?'first':'last')+'-child .pb');
@@ -590,19 +714,19 @@ function launchDraw(u,i){
  const el=document.querySelector('[data-u="'+u+'"]'),dk=pileEl(i,'deck');
  if(!el||!dk||!HID.has(u)){revealDraw(u);return}
  const sr=el.getBoundingClientRect(),dr=dk.getBoundingClientRect(),n=document.createElement('div');
- n.className='card bk fly dfl';n.style.width=sr.width+'px';n.style.height=sr.height+'px';n.style.transformOrigin='0 0';document.body.appendChild(n);
+ const k=ezoom(el);n.className='card bk fly dfl';n.style.zoom=k;n.style.width=sr.width/k+'px';n.style.height=sr.height/k+'px';n.style.transformOrigin='0 0';document.body.appendChild(n);
  let done=false;const fin=()=>{if(done)return;done=true;n.remove();revealDraw(u,1)};
  const s0=Math.min(dr.width/sr.width,dr.height/sr.height),x0=dr.left+(dr.width-sr.width*s0)/2,y0=dr.top+(dr.height-sr.height*s0)/2;
- const an=n.animate([{transform:'translate('+x0+'px,'+y0+'px) scale('+s0+')'},{transform:'translate('+sr.left+'px,'+sr.top+'px) scale(1)'}],{duration:520,easing:'cubic-bezier(.3,.7,.25,1)',fill:'both'});
+ const an=n.animate([{transform:'translate('+x0/k+'px,'+y0/k+'px) scale('+s0+')'},{transform:'translate('+sr.left/k+'px,'+sr.top/k+'px) scale(1)'}],{duration:520,easing:'cubic-bezier(.3,.7,.25,1)',fill:'both'});
  an.addEventListener('finish',fin);DT.push(setTimeout(fin,1000));sfx('deal');
 }
 function playEv(EV,S,PD){
  if(redMo())return;let d=0,end=0;const reg=(t,dur)=>{end=Math.max(end,t+dur)};
  EV.forEach(e=>{
-  if(e.k=='buy'){const s=S.buy[e.m],to=pileEl(e.i,'disc');if(s&&to){fly(s.n,s.r,to.getBoundingClientRect(),d);reg(d,650);setTimeout(()=>{burstEl(to,'#ffd24a',12,{r:1,d:55,s:6});sfx('coin',2)},d+560)}d+=140}
-  else if(e.k=='disc'){const to=pileEl(e.i,'disc'),a=S.disc[e.i]||[];if(to)a.forEach((s,k)=>fly(s.n,s.r,to.getBoundingClientRect(),d+k*110));if(to&&a.length)reg(d+(a.length-1)*110,650);d+=a.length*110}
-  else if(e.k=='shuf'){const st=Math.max(d,end),a=pileEl(e.i,'disc'),b=pileEl(e.i,'deck');if(a&&b){const ra=a.getBoundingClientRect(),rb=b.getBoundingClientRect(),m=Math.min(e.n,8);for(let k=0;k<m;k++){const n=document.createElement('div');n.className='pb back';fly(n,ra,rb,st+k*70,600)}sfx('shuffle');reg(st+(m-1)*70,600)}d=st+250}
-  else if(e.k=='drop'){const to=pileEl(e.i,'disc'),row=document.querySelector(zoneOf(e.i)+' .row');if(to&&row&&C[e.id]){const rr=row.getBoundingClientRect(),w=document.createElement('div');w.innerHTML=cardHtml(e.id,'x',0,2);fly(w.firstChild,{left:rr.left+rr.width/2-65,top:rr.top,width:130,height:150},to.getBoundingClientRect(),d,600);reg(d,600)}d+=100}
+  if(e.k=='buy'){const s=S.buy[e.m],to=pileEl(e.i,'disc');if(s&&to){fly(s.n,s.r,to.getBoundingClientRect(),d,0,s.k);reg(d,650);setTimeout(()=>{burstEl(to,'#ffd24a',12,{r:1,d:55,s:6});sfx('coin',2)},d+560)}d+=140}
+  else if(e.k=='disc'){const to=pileEl(e.i,'disc'),a=S.disc[e.i]||[];if(to)a.forEach((s,k)=>fly(s.n,s.r,to.getBoundingClientRect(),d+k*110,0,s.k));if(to&&a.length)reg(d+(a.length-1)*110,650);d+=a.length*110}
+  else if(e.k=='shuf'){const st=Math.max(d,end),a=pileEl(e.i,'disc'),b=pileEl(e.i,'deck');if(a&&b){const ra=a.getBoundingClientRect(),rb=b.getBoundingClientRect(),m=Math.min(e.n,8);for(let k=0;k<m;k++){const n=document.createElement('div');n.className='pb back';fly(n,ra,rb,st+k*70,600,ezoom(a))}sfx('shuffle');reg(st+(m-1)*70,600)}d=st+250}
+  else if(e.k=='drop'){const to=pileEl(e.i,'disc'),row=document.querySelector(zoneOf(e.i)+' .row');if(to&&row&&C[e.id]){const rr=row.getBoundingClientRect(),rc=row.querySelector('.card'),cz=rc?ezoom(rc):ezoom(row),w=document.createElement('div');w.innerHTML=cardHtml(e.id,'x',0,2);fly(w.firstChild,{left:rr.left+rr.width/2-65*cz,top:rr.top,width:130*cz,height:164*cz},to.getBoundingClientRect(),d,600,cz);reg(d,600)}d+=100}
  });
  const c=[0,0];(PD||[]).forEach(q=>{const t=end+c[q.i]*130+q.i*60;c[q.i]++;DT.push(setTimeout(()=>launchDraw(q.u,q.i),t))});
 }
@@ -635,7 +759,7 @@ function render(){
  </div>
  <aside class="side"><h3>Historique</h3><div class="loglist">${G.log.map(l=>`<div>${l}</div>`).join('')}</div></aside>
  </div>`;
- const bars=document.querySelectorAll('.hpb i');
+ fitApp();const bars=document.querySelectorAll('.hpb i');
  requestAnimationFrame(()=>requestAnimationFrame(()=>{if(bars[0])bars[0].style.width=op.hp*100/40+'%';if(bars[1])bars[1].style.width=me.hp*100/40+'%'}));
  const fl=(s,t,c)=>{const b=document.querySelector(s);if(!b)return;const e=document.createElement('span');e.className='fl '+c;e.textContent=t;setTimeout(()=>e.remove(),2300);b.appendChild(e)};
  const ac=(s,c)=>{const e=document.querySelector(s);if(e){e.classList.add(c);setTimeout(()=>e.classList.remove(c),700)}};
@@ -688,6 +812,7 @@ function showForm(res,tours,mode){
 }
 const TWK=c=>'<div class="twk '+c+'"><span class="cac"></span><span class="dust"></span><span class="tw"><span><i></i></span></span></div>';
 function lobby(){
+ setTimeout(()=>fitApp(),0);
  const L=$('#lobby'),nb=document.querySelector('#top [data-a="new"]'),qb=document.querySelector('#top [data-a="quit"]');
  if(nb)nb.style.display=(ROLE=='host'&&G&&MODE!='qm')?'':'none';
  if(qb)qb.style.display=G?'':'none';
@@ -898,11 +1023,14 @@ if(a=='tuto'){openTuto();return}
  if(a=='tnext'){tutoGo(TT.n+1);return}
  if(a=='tgo'){tutoGo(+i+1);return}
  if(a=='treplay'){tutoGo(TT.n);return}
+ if(a=='dshop'){drawer('shop');return}
+ if(a=='dlog'){drawer('log');return}
+ if(a=='dclose'){document.body.classList.remove('d-shop','d-log');if(G)fitApp();return}
  if(!G||G.over!=null)return;
  if(a=='play'||a=='buy'){
   const cid=b.dataset.id,ss=a=='buy'?'buy'+i:b.dataset.s;
-  if(!SEL||SEL.s!==ss||SEL.id!==cid){document.querySelectorAll('.card.sel').forEach(x=>x.classList.remove('sel'));SEL={s:ss,id:cid};b.classList.add('sel');return}
-  SEL=null;b.classList.remove('sel');
+  if(!SEL||SEL.s!==ss||SEL.id!==cid){document.querySelectorAll('.card.sel').forEach(x=>x.classList.remove('sel'));SEL={s:ss,id:cid};b.classList.add('sel');if(PTY!='mouse')inspShow(cid,b,a=='buy'?'Touche encore la carte pour l’acheter':'Touche encore la carte pour la jouer');return}
+  SEL=null;b.classList.remove('sel');inspHide();
  }
  const s=(b.dataset.s===''||b.dataset.s===undefined)?undefined:+b.dataset.s;
  const ii=(a=='buy'&&i=='or2')?'or2':(i===undefined?0:+i);
@@ -1002,4 +1130,120 @@ async function tutoGo(n){
 }
 
 lobby();
+/* ===== Mise en page adaptative =====
+ Essaie chaque disposition possible pour l'écran, cherche pour chacune le plus grand zoom
+ qui tient sans scroll, puis garde la plus confortable (les plus grandes cartes). */
+const LAYC=['lay-wide','lay-mid','lay-compact','lay-port'],ZMIN=.45,ZMAX=1.6,ZOK=.9;
+let ZM=1,LAY=null,LAYK='',FITQ=0;
+const ezoom=el=>{const w=parseFloat(getComputedStyle(el).width);return w?el.getBoundingClientRect().width/w:1};
+function setZ(z){ZM=z;const s=document.documentElement.style;s.setProperty('--z',z);s.setProperty('--vwz',innerWidth/z+'px')}
+function hudVar(){const h=$('#hud');document.documentElement.style.setProperty('--hudH',(h?Math.ceil(h.getBoundingClientRect().height):52)+'px')}
+function layCands(){
+ const W=innerWidth,H=innerHeight;
+ if(W<H*.95)return[{c:'lay-port'}];
+ const a=[];
+ if(W>=880)a.push({c:'lay-wide',sc:2},{c:'lay-wide',sc:3},{c:'lay-mid',sc:2},{c:'lay-mid',sc:3});
+ a.push({c:'lay-compact'},{c:'lay-compact',x:'cstack'});
+ return a;
+}
+function layApply(L){const b=document.body;LAYC.forEach(c=>b.classList.toggle(c,c==L.c));b.classList.toggle('cstack',L.x=='cstack');if(L.sc)b.style.setProperty('--sc',L.sc);hudVar()}
+// Main trop large : les cartes se chevauchent en éventail (au moins 42 % de chaque carte reste visible).
+function fanRows(){
+ let ok=true;
+ document.querySelectorAll('#app .zone>.row').forEach(row=>{
+  const cs=[...row.children].filter(c=>c.classList.contains('card'));
+  cs.forEach(c=>c.style.marginLeft='');
+  if(document.body.classList.contains('lay-port')||cs.length<2)return;
+  const ex=row.scrollWidth-row.clientWidth;if(ex<=0)return;
+  const rz=ezoom(row),per=ex/(cs.length-1)+1;
+  cs.forEach((c,k)=>{if(!k)return;const cz=ezoom(c)/rz;c.style.marginLeft=-(per/cz)+'px';if(per>c.offsetWidth*cz*.58)ok=false});
+ });
+ return ok;
+}
+function fitsZ(L,z){
+ setZ(z);
+ const app=$('#app'),w=app&&app.querySelector('.wrap');if(!w)return true;
+ if(w.getBoundingClientRect().height>app.getBoundingClientRect().height+1)return false;
+ if(L.c=='lay-port')return w.scrollWidth<=w.clientWidth+1;
+ return fanRows();
+}
+function zSearch(L,hint){
+ // à chaque action le zoom change rarement : on vérifie d'abord l'ancien (2 mesures au lieu de 10)
+ if(hint&&fitsZ(L,hint)&&(hint>=ZMAX||!fitsZ(L,Math.min(ZMAX,hint*1.015))))return hint;
+ if(fitsZ(L,ZMAX))return ZMAX;
+ if(!fitsZ(L,ZMIN))return ZMIN;
+ let lo=ZMIN,hi=ZMAX;
+ for(let k=0;k<7;k++){const m=(lo+hi)/2;if(fitsZ(L,m))lo=m;else hi=m}
+ return lo;
+}
+function fitApp(full){
+ const b=document.body,app=$('#app'),ing=!!(G&&app&&app.querySelector('.wrap'));
+ b.classList.toggle('ingame',ing);
+ if(!ing){LAYC.forEach(c=>b.classList.remove(c));b.classList.remove('d-shop','d-log','rot','cstack');LAY=null;setZ(1);hudVar();inspHide();return}
+ const key=innerWidth+'x'+innerHeight,cands=(full||!LAY||key!=LAYK)?layCands():[LAY];LAYK=key;
+ b.classList.add('meas');
+ let best=0;
+ for(const L of cands){layApply(L);L.z=zSearch(L,cands.length==1?L.z:0);best=Math.max(best,L.z)}
+ // la disposition la plus complète dès que ses cartes restent confortables (zoom ≥ ZOK),
+ // sinon celle qui donne les plus grandes cartes
+ LAY=cands.find(L=>L.z>=ZOK)||cands.find(L=>L.z>=best)||cands[0];
+ layApply(LAY);setZ(LAY.z);
+ b.classList.remove('meas');
+ fanRows();
+ b.classList.toggle('rot',LAY.c=='lay-port'&&LAY.z<.8&&!ROTX);
+ const W=innerWidth,H=innerHeight;
+ document.documentElement.style.setProperty('--iz',Math.max(1.1,Math.min(3,H*.6/164,W*(W>=H?.4:.8)/130)));
+ const sb=document.querySelector('#hud [data-a="dshop"]');
+ if(sb)sb.classList.toggle('hot',G.t==MY&&!G.over&&!G.wait&&!G.choice&&!G.pick&&G.gold>=1&&!b.classList.contains('d-shop'));
+ const sel=SEL&&document.querySelector('#app .card.sel');
+ if(sel&&PTY!='mouse')inspShow(sel.dataset.id,sel,INSPH);else inspHide();
+}
+let ROTX=false;
+addEventListener('resize',()=>{cancelAnimationFrame(FITQ);FITQ=requestAnimationFrame(()=>{if(G)fitApp(true);else hudVar()})});
+if(document.fonts){document.fonts.ready.then(()=>{if(G)fitApp(true)});document.fonts.addEventListener('loadingdone',()=>{if(G)fitApp(true)})}
+function drawer(w){const b=document.body,c=w=='shop'?'d-shop':'d-log',on=!b.classList.contains(c);b.classList.remove('d-shop','d-log');if(on)b.classList.add(c);inspHide();if(G)fitApp()}
+// Barre du haut : son, animations, tiroirs et boutons de partie sur une seule ligne.
+(()=>{
+ const h=document.createElement('div');h.id='hud';
+ const mk=(a,t)=>{const e=document.createElement('button');e.className='act';e.dataset.a=a;e.innerHTML=t;return e};
+ const sp=document.createElement('span');sp.className='hsp';
+ h.append(...[$('#mute'),$('#anim'),mk('dshop','🛒<span class="al"> Boutique</span>'),mk('dlog','📜<span class="al"> Historique</span>'),sp,$('#top')].filter(Boolean));
+ // libellés courts sur petit écran
+ [['new','↻'],['quit','✕']].forEach(([a,t])=>{const e=h.querySelector('#top [data-a="'+a+'"]');if(e){e.title=e.textContent;e.innerHTML='<span class="as">'+t+'</span><span class="al">'+e.textContent+'</span>'}});
+ h.querySelectorAll('[data-a="dshop"],[data-a="dlog"]').forEach(e=>e.title=e.textContent.replace(/^\S+\s*/,''));
+ document.body.appendChild(h);
+ const bk=document.createElement('div');bk.id='dback';bk.dataset.a='dclose';$('main').prepend(bk);
+ const r=document.createElement('div');r.id='rot';r.textContent='📱 Tourne ton téléphone pour des cartes plus grandes';r.onclick=()=>{ROTX=true;document.body.classList.remove('rot')};document.body.appendChild(r);
+ hudVar();
+})();
+
+/* ===== Aperçu agrandi d'une carte =====
+ Souris : survol d'une carte. Tactile : la carte sélectionnée (1er appui) ou une carte non jouable touchée. */
+let INSP=null,INSPT=0,INSPH='',PTY='mouse';
+function inspShow(id,src,hint){
+ if(!C[id]||!src||!src.isConnected)return;
+ if(!INSP){INSP=document.createElement('div');INSP.id='insp';document.body.appendChild(INSP)}
+ INSPH=hint||'';
+ INSP.innerHTML=cardHtml(id,'x',0,2)+(hint?'<p class="ih">'+hint+'</p>':'');
+ INSP.classList.add('on');
+ const r=src.getBoundingClientRect(),ir=INSP.getBoundingClientRect(),W=innerWidth,H=innerHeight,m=10,top=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--hudH'))||0;
+ let x,y;
+ if(W>=H){x=r.left+r.width/2<W/2?r.right+20:r.left-20-ir.width;y=(H-ir.height)/2}
+ else{x=(W-ir.width)/2;y=r.top+r.height/2>H/2?r.top-16-ir.height:r.bottom+16}
+ INSP.style.left=Math.max(m,Math.min(W-ir.width-m,x))+'px';
+ INSP.style.top=Math.max(Math.min(top,H-ir.height-m),Math.min(H-ir.height-m,y))+'px';
+}
+function inspHide(){clearTimeout(INSPT);INSPH='';if(INSP)INSP.classList.remove('on')}
+addEventListener('pointerdown',e=>{
+ PTY=e.pointerType||'mouse';if(PTY=='mouse')return;
+ const c=e.target.closest&&e.target.closest('#app .card[data-id]:disabled');
+ if(c)inspShow(c.dataset.id,c);else if(!(e.target.closest&&e.target.closest('#app .card[data-a="play"],#app .card[data-a="buy"]')))inspHide();
+},true);
+document.addEventListener('pointerover',e=>{
+ if(e.pointerType!='mouse')return;
+ clearTimeout(INSPT);
+ const c=e.target.closest&&e.target.closest('#app .card[data-id]');
+ if(!c){if(!(SEL&&INSPH))inspHide();return}
+ if(INSP&&INSP.classList.contains('on'))inspShow(c.dataset.id,c);else INSPT=setTimeout(()=>inspShow(c.dataset.id,c),250);
+});
 </script></body></html>
