@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Shuffle &amp; Shoot — En ligne</title>
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rye&family=Alegreya+Sans:wght@400;700&display=swap">
@@ -391,7 +391,7 @@ main{position:relative;z-index:1}
 #hud .hsp{flex:1;pointer-events:none}
 #hud #top,#hud #mute,#hud #anim{position:static}
 #hud [data-a="dshop"],#hud [data-a="dlog"]{display:none}
-body.lay-compact #hud [data-a="dshop"],body.lay-port #hud [data-a="dshop"],body.lay-mid #hud [data-a="dlog"],body.lay-compact #hud [data-a="dlog"],body.lay-port #hud [data-a="dlog"]{display:inline-block}
+body.lay-port #hud [data-a="dshop"],body.lay-mid #hud [data-a="dlog"],body.lay-compact #hud [data-a="dlog"],body.lay-port #hud [data-a="dlog"]{display:inline-block}
 #hud [data-a="dshop"].hot{animation:hot 1.3s ease-in-out infinite}
 @keyframes hot{50%{box-shadow:0 3px 0 #5b3a0a,0 0 0 3px #fff,0 0 18px 4px #ffd76a}}
 #hud .as{display:none}
@@ -415,6 +415,8 @@ body.ingame .zone>.row>.card{flex:none}
 body.ingame .zone>.row>.card:hover,body.ingame .zone>.row>.card.sel{z-index:4}
 body.ingame .opp .zone>.row>.card{zoom:var(--oz,.8)}
 body.ingame .opp .zone>.row>.card.bk{zoom:var(--obz,.55)}
+/* paysage : cartes adverses à la même échelle que les miennes */
+body.lay-compact,body.oeq{--oz:1;--obz:1}
 body.ingame .zone>.pile{zoom:var(--plz,1)}
 /* choix d'une carte (pioche, défausse…) : fenêtre par-dessus le plateau */
 body.ingame .board>.band.mid:not(.cmd){position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:20;width:max-content;max-width:calc(100% - 20px);max-height:calc(100% - 20px);overflow:auto;box-shadow:0 0 0 3px #d9a441,0 18px 50px rgba(0,0,0,.85)}
@@ -427,22 +429,39 @@ body.lay-wide .shop .col,body.lay-mid .shop .col{display:grid;grid-template-colu
 body.lay-wide .shop .card,body.lay-mid .shop .card{width:100%}
 
 /* tiroirs : historique (2 colonnes, compact, portrait) et boutique (compact, portrait) */
-body.lay-mid .side,body.lay-compact .side,body.lay-port .side,body.lay-compact .shop:not(.shopfly),body.lay-port .shop:not(.shopfly){position:fixed;top:calc(var(--hudH,52px) / var(--z,1));bottom:0;z-index:36;margin:0;contain:none;overflow:auto;overscroll-behavior:contain;transition:transform .25s ease}
+body.lay-mid .side,body.lay-compact .side,body.lay-port .side,body.lay-port .shop:not(.shopfly){position:fixed;top:calc(var(--hudH,52px) / var(--z,1));bottom:0;z-index:36;margin:0;contain:none;overflow:auto;overscroll-behavior:contain;transition:transform .25s ease}
 body.lay-mid .side,body.lay-compact .side,body.lay-port .side{right:0;width:min(320px,calc(var(--vwz,400px) - 24px));border-radius:12px 0 0 12px;transform:translateX(110%)}
-body.lay-compact .shop:not(.shopfly),body.lay-port .shop:not(.shopfly){left:0;width:min(600px,calc(var(--vwz,400px) - 24px));padding:12px;border-radius:0 12px 12px 0;transform:translateX(-110%);display:block}
-body.lay-compact .shop:not(.shopfly)::before,body.lay-compact .shop:not(.shopfly)::after,body.lay-port .shop:not(.shopfly)::before,body.lay-port .shop:not(.shopfly)::after{display:none}
-body.lay-compact .shop .col,body.lay-port .shop .col{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:8px;margin:8px 0}
-body.lay-compact .shop .card,body.lay-port .shop .card{width:100%;height:164px}
-body.lay-compact .shop>*+*,body.lay-port .shop>*+*{margin-top:6px}
+body.lay-port .shop:not(.shopfly){left:0;width:min(600px,calc(var(--vwz,400px) - 24px));padding:12px;border-radius:0 12px 12px 0;transform:translateX(-110%);display:block}
+body.lay-port .shop:not(.shopfly)::before,body.lay-port .shop:not(.shopfly)::after{display:none}
+body.lay-port .shop .col{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:8px;margin:8px 0}
+body.lay-port .shop .card{width:100%;height:164px}
+body.lay-port .shop>*+*{margin-top:6px}
 body.d-shop .shop:not(.shopfly),body.d-log .side{transform:none}
 #dback{position:fixed;inset:0;z-index:35;background:rgba(10,6,4,.55);display:none}
 body.ingame.d-shop #dback,body.ingame.d-log #dback{display:block}
 
 /* paysage compact (téléphone couché, petite fenêtre) : infos à gauche, cartes à droite */
-body.lay-compact .wrap,body.lay-port .wrap{display:block}
+body.lay-port .wrap{display:block}
+/* paysage compact : boutique en menu latéral permanent (cartes en « tickets » : coût, nom, effets ;
+   le texte complet s'affiche dans l'aperçu au toucher / survol) */
+body.lay-compact .wrap{display:grid;grid-template-columns:calc(var(--sc,1) * 112px + 14px) minmax(0,1fr);gap:8px}
+body.lay-compact .shop:not(.shopfly){align-self:stretch;margin:0;padding:6px;gap:5px;display:flex;flex-direction:column;min-height:0;border-radius:12px}
+body.lay-compact .shop:not(.shopfly)::before,body.lay-compact .shop:not(.shopfly)::after,body.lay-compact .shop .shint,body.lay-compact .shop>.pile{display:none}
+body.lay-compact .shop>h3{font-size:16px;margin:0;padding:0 0 3px}
+body.lay-compact .shop .col{display:grid;grid-template-columns:repeat(var(--sc,1),minmax(0,1fr));gap:5px;margin:0;align-content:start}
+body.lay-compact .shop .card{width:100%;height:auto;flex:none}
+body.lay-compact .shop .card h4{height:32px;font-size:12px}
+body.lay-compact .shop .card .art{flex:none;height:22px;justify-content:center;border-bottom:0}
+body.lay-compact .shop .card .art i{display:none}
+body.lay-compact .shop .card .chips{flex-direction:row;gap:4px}
+body.lay-compact .shop .card .chips b{font-size:11px;padding:2px 7px;white-space:nowrap}
+body.lay-compact .shop .card p.t,body.lay-compact .shop .card p.k{display:none}
+body.lay-compact .shop .act{font-size:13px;padding:5px 4px;margin-top:auto}
+body.lay-compact .shop .card:not(:disabled):hover{transform:scale(1.03)}
+body.lay-compact .shop .card.sel:not(:disabled),body.lay-compact .shop .card.sel:not(:disabled):hover{transform:scale(1.04)}
 body.lay-compact .board,body.lay-port .board{height:100%;border-width:5px;border-radius:14px;padding:6px;gap:6px}
 body.lay-compact .band{padding:6px 10px;gap:2px}
-body.lay-compact .opp,body.lay-compact .me{display:grid;grid-template-columns:clamp(112px,15%,220px) minmax(0,1fr);grid-template-rows:auto 1fr;column-gap:8px;align-items:center}
+body.lay-compact .opp,body.lay-compact .me{display:grid;grid-template-columns:clamp(100px,14%,220px) minmax(0,1fr);grid-template-rows:auto 1fr;column-gap:8px;align-items:center}
 body.lay-compact .opp>.bar,body.lay-compact .me>.bar,body.lay-compact .me>h3{grid-column:1}
 body.lay-compact .me>h3{align-self:start;font-size:14px}
 body.lay-compact .opp>.bar{grid-row:1/span 2}
@@ -453,20 +472,28 @@ body.lay-compact .hpb{min-width:0;margin-top:46px;margin-left:22px}
 body.lay-compact .cmd{min-height:0;padding:6px 10px}
 body.lay-compact .cmd .bar{gap:6px 14px}
 body.lay-compact .cmd .bar h3{font-size:16px}
-body.lay-compact{--plz:.55;--oz:.62;--obz:.45}
+body.lay-compact{--plz:.46}
+/* pioche et défausse l'une sur l'autre à droite de la main : la largeur va aux cartes */
+body.lay-compact .zone{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto;align-items:center;column-gap:8px;row-gap:2px}
+body.lay-compact .zone>.row{grid-column:1;grid-row:1/span 2;min-width:0}
+body.lay-compact .zone>.pile:first-child{grid-column:2;grid-row:1}
+body.lay-compact .zone>.pile:last-child{grid-column:2;grid-row:2}
 body.lay-compact .zone{gap:8px}
 /* la barre du tour passe en colonne à droite : toute la hauteur va aux cartes */
 body.lay-compact .board{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto 1fr;align-content:space-between}
 body.lay-compact .board>.opp{grid-column:1;grid-row:1}
 body.lay-compact .board>.me{grid-column:1;grid-row:2;align-self:end}
-body.lay-compact .board>.cmd{grid-column:2;grid-row:1/span 2;width:134px;justify-content:center;padding:8px}
+body.lay-compact .board>.cmd{grid-column:2;grid-row:1/span 2;width:116px;justify-content:center;padding:8px}
 body.lay-compact .cmd .bar{flex-direction:column;align-items:center;text-align:center;gap:10px}
 body.lay-compact .cmd .bar h3{font-size:15px;line-height:1.25}
 body.lay-compact .cmd .bar b{font-size:17px}
 body.lay-compact .cmd .act{width:100%}
 body.lay-compact .cmd .twk.xs{width:100%}
 body.lay-compact .opp .zone>.row{padding-top:6px!important}
-body.lay-compact #hud{padding-top:max(6px,env(safe-area-inset-top))}
+body.lay-compact #hud{right:auto;bottom:0;flex-direction:column;flex-wrap:nowrap;align-items:stretch;padding:max(8px,env(safe-area-inset-top)) 4px max(8px,env(safe-area-inset-bottom)) max(6px,env(safe-area-inset-left))}
+body.lay-compact #hud #top{flex-direction:column;gap:6px}
+body.lay-compact #hud .act{min-width:40px;padding:6px 4px}
+body.ingame.lay-compact main{padding-top:max(6px,env(safe-area-inset-top));padding-left:calc(var(--hudW,52px) + 4px)}
 /* variante empilée (écran étroit) : nom et PV au-dessus des cartes, toute la largeur pour la main */
 body.lay-compact.cstack .opp,body.lay-compact.cstack .me{display:flex;flex-direction:column;align-items:stretch}
 body.lay-compact.cstack .opp>.bar,body.lay-compact.cstack .me>.bar{flex-direction:row;align-items:flex-end;gap:10px}
@@ -500,7 +527,15 @@ body.ingame.rot #rot{display:block}
 
 @media (hover:none){.shint{font-size:0}.shint::after{content:'Touche deux fois une carte pour l’acheter';font-size:11px}}
 /* écrans annexes sur petits écrans */
-#lobby{overflow:auto;align-items:flex-start}
+#lobby{overflow:auto;align-items:flex-start;overscroll-behavior:contain}
+/* pas de zoom du navigateur au doigt (pincement, double appui) : il casserait la mise en page */
+html{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+button,.card{touch-action:manipulation}
+/* main en éventail : les effets (dégâts, or…) passent à gauche, dans la partie visible de la carte */
+.zone>.row.fan>.card .art{flex-direction:row-reverse}
+.zone>.row.fan>.card.sm .art{flex-direction:row;justify-content:flex-start;padding-left:6px}
+.zone>.row.fan>.card .chips{align-items:flex-start}
+html:has(body.inlobby),body.inlobby{overflow:hidden}
 #lobby>div{margin:auto}
 #end .bx{max-height:calc(100dvh - 28px);overflow:auto}
 #tuto .tbx{width:min(1180px,100%,calc((100dvh - 110px) * 16 / 9))}
@@ -816,6 +851,13 @@ function lobby(){
  const L=$('#lobby'),nb=document.querySelector('#top [data-a="new"]'),qb=document.querySelector('#top [data-a="quit"]');
  if(nb)nb.style.display=(ROLE=='host'&&G&&MODE!='qm')?'':'none';
  if(qb)qb.style.display=G?'':'none';
+ document.body.classList.toggle('inlobby',!G);
+ if(!G){
+  // retour au menu : on efface tout ce qui restait de la partie (plateau, cartes en vol, aperçu)
+  const app=$('#app');if(app&&app.firstChild)app.innerHTML='';
+  document.querySelectorAll('body>.fly,body>.shopfly').forEach(n=>n.remove());
+  SEL=null;scrollTo(0,0);
+ }
  if(!L)return;
  if(G){L.style.display='none';return}
  L.style.display='flex';
@@ -1137,25 +1179,31 @@ const LAYC=['lay-wide','lay-mid','lay-compact','lay-port'],ZMIN=.45,ZMAX=1.6,ZOK
 let ZM=1,LAY=null,LAYK='',FITQ=0;
 const ezoom=el=>{const w=parseFloat(getComputedStyle(el).width);return w?el.getBoundingClientRect().width/w:1};
 function setZ(z){ZM=z;const s=document.documentElement.style;s.setProperty('--z',z);s.setProperty('--vwz',innerWidth/z+'px')}
-function hudVar(){const h=$('#hud');document.documentElement.style.setProperty('--hudH',(h?Math.ceil(h.getBoundingClientRect().height):52)+'px')}
+function hudVar(){
+ const h=$('#hud'),st=document.documentElement.style,r=h?h.getBoundingClientRect():{width:0,height:52};
+ // paysage compact : la barre devient une colonne à gauche (la hauteur va aux cartes)
+ const v=document.body.classList.contains('lay-compact');
+ st.setProperty('--hudH',(v?0:Math.ceil(r.height))+'px');st.setProperty('--hudW',(v?Math.ceil(r.width):0)+'px');
+}
 function layCands(){
  const W=innerWidth,H=innerHeight;
  if(W<H*.95)return[{c:'lay-port'}];
  const a=[];
- if(W>=880)a.push({c:'lay-wide',sc:2},{c:'lay-wide',sc:3},{c:'lay-mid',sc:2},{c:'lay-mid',sc:3});
- a.push({c:'lay-compact'},{c:'lay-compact',x:'cstack'});
+ // grand écran : d'abord avec les cartes adverses à la même taille que les miennes (eq), sinon réduites
+ if(W>=880){const w=[{c:'lay-wide',sc:2},{c:'lay-wide',sc:3},{c:'lay-mid',sc:2},{c:'lay-mid',sc:3}];a.push(...w.map(L=>({...L,eq:1})),...w)}
+ a.push({c:'lay-compact',sc:2},{c:'lay-compact',sc:1},{c:'lay-compact',sc:2,x:'cstack'},{c:'lay-compact',sc:1,x:'cstack'});
  return a;
 }
-function layApply(L){const b=document.body;LAYC.forEach(c=>b.classList.toggle(c,c==L.c));b.classList.toggle('cstack',L.x=='cstack');if(L.sc)b.style.setProperty('--sc',L.sc);hudVar()}
+function layApply(L){const b=document.body;LAYC.forEach(c=>b.classList.toggle(c,c==L.c));b.classList.toggle('cstack',L.x=='cstack');b.classList.toggle('oeq',!!L.eq);if(L.sc)b.style.setProperty('--sc',L.sc);hudVar()}
 // Main trop large : les cartes se chevauchent en éventail (au moins 42 % de chaque carte reste visible).
 function fanRows(){
  let ok=true;
  document.querySelectorAll('#app .zone>.row').forEach(row=>{
   const cs=[...row.children].filter(c=>c.classList.contains('card'));
-  cs.forEach(c=>c.style.marginLeft='');
+  cs.forEach(c=>c.style.marginLeft='');row.classList.remove('fan');
   if(document.body.classList.contains('lay-port')||cs.length<2)return;
   const ex=row.scrollWidth-row.clientWidth;if(ex<=0)return;
-  const rz=ezoom(row),per=ex/(cs.length-1)+1;
+  const rz=ezoom(row),per=ex/(cs.length-1)+1;row.classList.add('fan');
   cs.forEach((c,k)=>{if(!k)return;const cz=ezoom(c)/rz;c.style.marginLeft=-(per/cz)+'px';if(per>c.offsetWidth*cz*.58)ok=false});
  });
  return ok;
@@ -1179,7 +1227,7 @@ function zSearch(L,hint){
 function fitApp(full){
  const b=document.body,app=$('#app'),ing=!!(G&&app&&app.querySelector('.wrap'));
  b.classList.toggle('ingame',ing);
- if(!ing){LAYC.forEach(c=>b.classList.remove(c));b.classList.remove('d-shop','d-log','rot','cstack');LAY=null;setZ(1);hudVar();inspHide();return}
+ if(!ing){LAYC.forEach(c=>b.classList.remove(c));b.classList.remove('d-shop','d-log','rot','cstack','oeq');LAY=null;setZ(1);hudVar();inspHide();return}
  const key=innerWidth+'x'+innerHeight,cands=(full||!LAY||key!=LAYK)?layCands():[LAY];LAYK=key;
  b.classList.add('meas');
  let best=0;
@@ -1199,6 +1247,9 @@ function fitApp(full){
  if(sel&&PTY!='mouse')inspShow(sel.dataset.id,sel,INSPH);else inspHide();
 }
 let ROTX=false;
+// iOS Safari ignore user-scalable=no : on bloque le pincement à la main
+['gesturestart','gesturechange'].forEach(t=>document.addEventListener(t,e=>e.preventDefault(),{passive:false}));
+document.addEventListener('touchmove',e=>{if(e.touches.length>1)e.preventDefault()},{passive:false});
 addEventListener('resize',()=>{cancelAnimationFrame(FITQ);FITQ=requestAnimationFrame(()=>{if(G)fitApp(true);else hudVar()})});
 if(document.fonts){document.fonts.ready.then(()=>{if(G)fitApp(true)});document.fonts.addEventListener('loadingdone',()=>{if(G)fitApp(true)})}
 function drawer(w){const b=document.body,c=w=='shop'?'d-shop':'d-log',on=!b.classList.contains(c);b.classList.remove('d-shop','d-log');if(on)b.classList.add(c);inspHide();if(G)fitApp()}
